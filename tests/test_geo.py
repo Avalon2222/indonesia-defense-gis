@@ -245,3 +245,13 @@ def test_titik_asal_teks_angka_diterima():
     assert jarak < 10
     assert geo.jumlah_dalam_radius("1.35", "103.82", df, 100) == 1
     assert geo.jarak_ke_semua(None, 106.8, df).isna().all()
+
+
+@pytest.mark.parametrize("teks", ["USA", "US Navy", "U.S. Navy", "U.S.A.", "United States (rotasi)"])
+def test_kelompok_negara_ejaan_inggris_amerika(teks):
+    assert geo.kelompok_negara(teks) == "Amerika Serikat"
+
+
+def test_kelompok_negara_asean_dan_usulan_bukan_amerika():
+    assert geo.kelompok_negara("ASEAN") == "Lainnya"
+    assert geo.kelompok_negara("Usulan bersama") == "Lainnya"
