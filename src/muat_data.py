@@ -87,6 +87,24 @@ def muat_pangkalan_asing() -> pd.DataFrame:
     return df
 
 
+def _teks_angka(v):
+    """Angka bertanda ribuan dan desimal campuran menjadi teks yang dimengerti to_numeric.
+
+    "1.234,5" (gaya Indonesia) dan "1,234.5" (gaya Inggris) dulu sama-sama jadi NaN; tanda yang
+    muncul terakhir dianggap desimal, yang lain pemisah ribuan. "2.500" sendiri dibiarkan karena ambigu.
+    """
+    if not isinstance(v, str):
+        return v
+    v = v.strip()
+    if "," in v and "." in v:
+        if v.rfind(",") > v.rfind("."):
+            return v.replace(".", "").replace(",", ".")
+        return v.replace(",", "")
+    if v.count(",") == 1:
+        return v.replace(",", ".")
+    return v
+
+
 def _angka(df: pd.DataFrame, kolom: list[str]) -> pd.DataFrame:
     """Satu sel bukan angka ("n.a.") membuat seluruh kolom terbaca teks dan _baca mengisinya "".
     Grafik lalu menganggapnya kategori; sel itu dijadikan NaN saja."""
@@ -95,7 +113,7 @@ def _angka(df: pd.DataFrame, kolom: list[str]) -> pd.DataFrame:
             nilai = df[k].replace("", None)
             # Desimal gaya Indonesia ("102,3") dari suntingan manual dulu jadi NaN dan hilang dari grafik.
             if _kolom_teks(nilai):
-                nilai = nilai.map(lambda v: v.replace(",", ".") if isinstance(v, str) and v.count(",") == 1 else v)
+                nilai = nilai.map(_teks_angka)
             angka = pd.to_numeric(nilai, errors="coerce")
             # "inf" juga terbaca angka; lolos dropna lalu membuat astype(int) tahun dan skala grafik rusak.
             df[k] = angka.where(np.isfinite(angka))

@@ -310,3 +310,10 @@ def test_matra_dengan_awalan_tni_disamakan(tmp_path, monkeypatch):
     monkeypatch.setattr(muat_data, "FOLDER_DATA", tmp_path)
     df = muat_data.muat_markas_tni()
     assert df["matra"].tolist() == ["AL", "AU", "AD", "TNI"]
+
+
+def test_angka_dengan_pemisah_ribuan_tetap_terbaca():
+    df = pd.DataFrame({"x": ["1.234,5", "1,234.5", "12.345.678,9", "102,3", "2.500", " 7 ", "n.a."]})
+    hasil = muat_data._angka(df, ["x"])["x"].tolist()
+    assert hasil[:6] == [1234.5, 1234.5, 12345678.9, 102.3, 2.5, 7.0]
+    assert pd.isna(hasil[6])
