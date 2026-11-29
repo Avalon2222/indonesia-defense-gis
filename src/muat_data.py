@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import re
+
 import numpy as np
 import pandas as pd
 
@@ -40,7 +42,10 @@ MATRA_BAKU = {"ad": "AD", "al": "AL", "au": "AU", "gabungan": "Gabungan"}
 def muat_markas_tni() -> pd.DataFrame:
     df = _baca("markas_tni.csv")
     # Matra "al" (huruf kecil) tidak cocok dengan pilihan filter "AL", sehingga markasnya hilang dari peta.
-    df["matra"] = df["matra"].map(lambda m: MATRA_BAKU.get(m.lower(), m) if isinstance(m, str) else m)
+    # "TNI AL", "TNI-AU", atau "tni ad" dari suntingan manual juga disamakan; dulu markasnya hilang dari peta.
+    df["matra"] = df["matra"].map(
+        lambda m: MATRA_BAKU.get(re.sub(r"^tni[\s\-]*", "", m.strip().lower()), m) if isinstance(m, str) else m
+    )
     _validasi_koordinat(df, "markas_tni.csv")
     return df
 

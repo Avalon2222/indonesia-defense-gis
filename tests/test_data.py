@@ -300,3 +300,13 @@ def test_baris_dengan_id_ganda_dipakai_sekali(tmp_path, monkeypatch):
     monkeypatch.setattr(muat_data, "FOLDER_DATA", tmp_path)
     df = muat_data.muat_markas_tni()
     assert df["id"].tolist() == [1, 2]
+
+
+def test_matra_dengan_awalan_tni_disamakan(tmp_path, monkeypatch):
+    (tmp_path / "markas_tni.csv").write_text(
+        "nama,matra,jenis,lat,lon\nA,TNI AL,Lantamal,-6.1,106.8\nB,TNI-AU,Lanud,-7.0,112.0\nC,tni ad,Kodam,-3.0,120.0\nD,TNI,Lainnya,-2.0,110.0\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(muat_data, "FOLDER_DATA", tmp_path)
+    df = muat_data.muat_markas_tni()
+    assert df["matra"].tolist() == ["AL", "AU", "AD", "TNI"]
