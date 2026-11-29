@@ -163,7 +163,8 @@ def kelompok_negara(negara_operator: str) -> str:
         return "Lainnya"  # sel kosong (NaN) di CSV
     teks = negara_operator.strip().lower()
     # "AS/Inggris", "AS (rotasi)", "AS," semuanya Amerika Serikat; "ASEAN" bukan.
-    if teks.startswith("amerika") or re.match(r"as\b", teks):
+    # Ejaan Inggris ("USA", "U.S. Navy", "United States") juga sering muncul di catatan sumber.
+    if teks.startswith(("amerika", "united states", "usa")) or re.match(r"(as|us|u\.s\.?a?)\b", teks):
         return "Amerika Serikat"
     if teks.startswith("australia"):
         return "Australia"
