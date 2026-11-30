@@ -1,0 +1,41 @@
+import math
+
+import pandas as pd
+import pytest
+
+from src import anggaran
+
+
+def test_cagr_contoh_docstring():
+    assert anggaran.cagr_persen(100, 121, 2) == pytest.approx(10.0)
+    assert anggaran.cagr_persen(100, 100, 5) == pytest.approx(0.0)
+
+
+@pytest.mark.parametrize("awal, akhir, tahun", [(0, 100, 2), (100, -1, 2), (100, 120, 0), (100, float("inf"), 1)])
+def test_cagr_nilai_aneh_nan(awal, akhir, tahun):
+    assert math.isnan(anggaran.cagr_persen(awal, akhir, tahun))
+
+
+def test_pertumbuhan_anggaran_melewati_tahun_keyakinan_rendah():
+    df = pd.DataFrame({
+        "tahun": [2020, 2021, 2022, 2023],
+        "anggaran_rp_triliun": [100.0, 110.0, 121.0, 300.0],
+        "keyakinan": ["sedang", "sedang", "sedang", "rendah"],
+    })
+    hasil = anggaran.pertumbuhan_anggaran(df)
+    assert (hasil["tahun_awal"], hasil["tahun_akhir"]) == (2020, 2022)
+    assert hasil["cagr_persen"] == pytest.approx(10.0)
+    semua = anggaran.pertumbuhan_anggaran(df, hanya_keyakinan=None)
+    assert semua["tahun_akhir"] == 2023
+
+
+def test_pertumbuhan_anggaran_data_kurang():
+    hasil = anggaran.pertumbuhan_anggaran(pd.DataFrame({"tahun": [2024], "anggaran_rp_triliun": [1.0]}))
+    assert hasil["tahun_awal"] is None and math.isnan(hasil["cagr_persen"])
+
+
+def test_pertumbuhan_anggaran_data_asli():
+    from src import muat_data
+    hasil = anggaran.pertumbuhan_anggaran(muat_data.muat_anggaran_indonesia())
+    assert hasil["tahun_akhir"] < 2026  # 2026 masih usulan (keyakinan rendah)
+    assert 0 < hasil["cagr_persen"] < 15
