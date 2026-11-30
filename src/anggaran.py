@@ -40,3 +40,15 @@ def pertumbuhan_anggaran(df: pd.DataFrame, kolom: str = "anggaran_rp_triliun",
         "tahun_akhir": int(akhir["tahun"]),
         "cagr_persen": cagr_persen(float(awal[kolom]), float(akhir[kolom]), float(akhir["tahun"] - awal["tahun"])),
     }
+
+
+def belanja_per_personel(df: pd.DataFrame) -> pd.DataFrame:
+    """Belanja militer per personel aktif (US$ ribu per orang), diurutkan dari yang terbesar.
+
+    US$ miliar / ribu personel x 1.000 = US$ ribu per personel. Negara tanpa data personel (0/kosong) dilewati.
+    """
+    belanja = pd.to_numeric(df["belanja_usd_miliar_2024"], errors="coerce")
+    personel = pd.to_numeric(df["personel_aktif_ribu"], errors="coerce")
+    hasil = df.assign(usd_ribu_per_personel=belanja / personel.where(personel > 0) * 1000)
+    hasil = hasil.dropna(subset=["usd_ribu_per_personel"])
+    return hasil.sort_values(["usd_ribu_per_personel", "negara"], ascending=[False, True], kind="mergesort").reset_index(drop=True)

@@ -39,3 +39,15 @@ def test_pertumbuhan_anggaran_data_asli():
     hasil = anggaran.pertumbuhan_anggaran(muat_data.muat_anggaran_indonesia())
     assert hasil["tahun_akhir"] < 2026  # 2026 masih usulan (keyakinan rendah)
     assert 0 < hasil["cagr_persen"] < 15
+
+
+def test_belanja_per_personel():
+    df = pd.DataFrame({
+        "negara": ["A", "B", "C"],
+        "belanja_usd_miliar_2024": [10.0, 14.9, 5.0],
+        "personel_aktif_ribu": [400, 50, 0],
+    })
+    hasil = anggaran.belanja_per_personel(df)
+    assert list(hasil["negara"]) == ["B", "A"]  # C tanpa personel dilewati
+    assert hasil.loc[0, "usd_ribu_per_personel"] == pytest.approx(298.0)
+    assert hasil.loc[1, "usd_ribu_per_personel"] == pytest.approx(25.0)
