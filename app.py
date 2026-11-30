@@ -19,7 +19,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import geo, muat_data
+from src import anggaran, geo, muat_data
 from src.peta import LABEL_PULAU, WARNA_MATRA, WARNA_NEGARA, buat_peta, legenda_html
 
 # ----------------------------------------------------------------------------
@@ -308,6 +308,11 @@ with tab_stat:
         fig.update_xaxes(dtick=2)
         st.plotly_chart(rapikan(fig, 420), width="stretch")
     st.caption("Angka pagu awal APBN (bukan realisasi), dibulatkan dari Nota Keuangan & liputan media. Nilai 2026 adalah usulan RAPBN; warna muda = keyakinan rendah.")
+    tumbuh = anggaran.pertumbuhan_anggaran(df_anggaran)
+    if tumbuh["tahun_awal"] is not None:
+        st.metric(f"Pertumbuhan rata-rata per tahun (CAGR {tumbuh['tahun_awal']}–{tumbuh['tahun_akhir']})",
+                  f"{tumbuh['cagr_persen']:.1f}%",
+                  help="Dihitung dari tahun pertama ke tahun terakhir yang keyakinan datanya sedang/tinggi; usulan RAPBN tidak dipakai.")
 
     st.subheader("Perbandingan kawasan (2024)")
     c1, c2 = st.columns(2)
