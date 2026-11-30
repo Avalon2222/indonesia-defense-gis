@@ -215,7 +215,7 @@ with tab_jarak:
     fig.update_traces(texttemplate="%{text:,} km", textposition="outside", cliponaxis=False)
     fig.update_layout(yaxis=dict(categoryorder="total descending", autorange="reversed"))
     fig.update_xaxes(range=[0, teratas["jarak_pulau_km"].max() * 1.2])
-    st.plotly_chart(rapikan(fig, 640), use_container_width=True)
+    st.plotly_chart(rapikan(fig, 640), width="stretch")
 
     c1, c2 = st.columns(2)
     with c1:
@@ -232,7 +232,7 @@ with tab_jarak:
         )
         fig2.update_traces(textposition="outside", cliponaxis=False)
         fig2.update_layout(showlegend=False)
-        st.plotly_chart(rapikan(fig2, 380), use_container_width=True)
+        st.plotly_chart(rapikan(fig2, 380), width="stretch")
     with c2:
         dalam = pd.DataFrame(
             {
@@ -248,7 +248,7 @@ with tab_jarak:
                       title="Pangkalan asing menurut jarak ke batas Indonesia",
                       color_discrete_sequence=["#b23a3a"])
         fig3.update_traces(textposition="outside", cliponaxis=False)
-        st.plotly_chart(rapikan(fig3, 380), use_container_width=True)
+        st.plotly_chart(rapikan(fig3, 380), width="stretch")
 
     st.markdown("**Tabel lengkap** (klik judul kolom untuk mengurutkan):")
     st.dataframe(
@@ -259,7 +259,7 @@ with tab_jarak:
             "tni_terdekat": "Markas TNI terdekat", "jarak_tni_km": "Jarak ke TNI (km)", "arah_ke_tni": "Arah ke TNI",
             "jumlah_tni_500km": "Markas TNI ≤500 km", "jumlah_tni_1000km": "Markas TNI ≤1.000 km",
         }),
-        use_container_width=True, hide_index=True, height=420,
+        width="stretch", hide_index=True, height=420,
     )
     st.info(
         "💡 **Cara baca:** pangkalan di Singapura dan Nicobar (India) secara geografis paling dekat, tapi keduanya negara "
@@ -300,13 +300,13 @@ with tab_stat:
         )
         fig.update_traces(texttemplate="%{text:.0f}", textposition="outside", cliponaxis=False)
         fig.update_xaxes(dtick=1)
-        st.plotly_chart(rapikan(fig, 420), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 420), width="stretch")
     with c2:
         fig = px.line(df_anggaran, x="tahun", y="persen_pdb", markers=True, title="Anggaran pertahanan (% PDB, perkiraan)",
                       labels={"persen_pdb": "% PDB", "tahun": ""}, color_discrete_sequence=["#b23a3a"])
         fig.update_yaxes(range=[0, max(1.6, df_anggaran["persen_pdb"].max() * 1.2)])
         fig.update_xaxes(dtick=2)
-        st.plotly_chart(rapikan(fig, 420), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 420), width="stretch")
     st.caption("Angka pagu awal APBN (bukan realisasi), dibulatkan dari Nota Keuangan & liputan media. Nilai 2026 adalah usulan RAPBN; warna muda = keyakinan rendah.")
 
     st.subheader("Perbandingan kawasan (2024)")
@@ -320,7 +320,7 @@ with tab_stat:
                      labels={"belanja_usd_miliar_2024": "US$ miliar", "negara": ""})
         fig.update_traces(texttemplate="%{text:,.1f}", textposition="outside", cliponaxis=False)
         fig.update_layout(showlegend=False)
-        st.plotly_chart(rapikan(fig, 440), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 440), width="stretch")
     with c2:
         urut2 = df_kawasan.sort_values("persen_pdb_2024", ascending=True)
         fig = px.bar(urut2, x="persen_pdb_2024", y="negara", orientation="h", text="persen_pdb_2024",
@@ -329,7 +329,7 @@ with tab_stat:
         fig.update_traces(texttemplate="%{text:.1f}%", textposition="outside", cliponaxis=False)
         fig.update_layout(showlegend=False)
         fig.update_xaxes(range=[0, urut2["persen_pdb_2024"].max() * 1.25])
-        st.plotly_chart(rapikan(fig, 440), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 440), width="stretch")
     st.info(
         "💡 Secara nominal Indonesia nomor dua di ASEAN setelah Singapura, tapi secara **% PDB** termasuk yang paling rendah "
         "di kawasan (di bawah 1%). Skala log dipakai di grafik kiri karena China 30× lebih besar dari Indonesia; tanpa log, "
@@ -338,7 +338,7 @@ with tab_stat:
 
     st.subheader("Alutsista utama per matra (perkiraan publik)")
     st.dataframe(df_alutsista.rename(columns={"matra": "Matra", "alutsista": "Alutsista", "jumlah_perkiraan": "Jumlah (perkiraan)", "status": "Status", "sumber": "Sumber"}),
-                 use_container_width=True, hide_index=True)
+                 width="stretch", hide_index=True)
     st.caption("Sumber: Wikipedia & liputan media; jumlah bisa berbeda dengan data resmi. Belanja militer: SIPRI Military Expenditure Database (pembulatan).")
 
     if mode_belajar:
@@ -373,7 +373,7 @@ with tab_data:
     }
     df_pilih, nama_file = peta_df[pilih]
     kolom_config = {"url_sumber": st.column_config.LinkColumn("Sumber (link)")} if "url_sumber" in df_pilih.columns else None
-    st.dataframe(df_pilih.replace("", "–"), use_container_width=True, hide_index=True, column_config=kolom_config, height=420)
+    st.dataframe(df_pilih.replace("", "–"), width="stretch", hide_index=True, column_config=kolom_config, height=420)
     st.download_button("⬇️ Download CSV", df_pilih.to_csv(index=False).encode("utf-8"), file_name=nama_file, mime="text/csv")
 
     st.subheader("Catatan kejujuran data")
