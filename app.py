@@ -335,6 +335,16 @@ with tab_stat:
         fig.update_layout(showlegend=False)
         fig.update_xaxes(range=[0, urut2["persen_pdb_2024"].max() * 1.25])
         st.plotly_chart(rapikan(fig, 440), width="stretch")
+    per_personel = anggaran.belanja_per_personel(df_kawasan).iloc[::-1]
+    fig = px.bar(per_personel, x="usd_ribu_per_personel", y="negara", orientation="h", text="usd_ribu_per_personel",
+                 color="negara", color_discrete_map=warna_negara_stat,
+                 title="Belanja militer per personel aktif, 2024 (US$ ribu per orang)",
+                 labels={"usd_ribu_per_personel": "US$ ribu per personel", "negara": ""})
+    fig.update_traces(texttemplate="%{text:,.0f}", textposition="outside", cliponaxis=False)
+    fig.update_layout(showlegend=False)
+    st.plotly_chart(rapikan(fig, 420), width="stretch")
+    st.caption("Belanja dibagi jumlah personel aktif (IISS). Angka besar biasanya berarti militer kecil berteknologi tinggi; "
+               "angka kecil berarti sebagian besar anggaran habis untuk gaji pasukan yang besar.")
     st.info(
         "💡 Secara nominal Indonesia nomor dua di ASEAN setelah Singapura, tapi secara **% PDB** termasuk yang paling rendah "
         "di kawasan (di bawah 1%). Skala log dipakai di grafik kiri karena China 30× lebih besar dari Indonesia; tanpa log, "
