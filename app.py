@@ -368,6 +368,26 @@ with tab_stat:
     )
 
     st.subheader("Alutsista utama per matra (perkiraan publik)")
+    ringkas_alut = anggaran.ringkas_alutsista(df_alutsista)
+    if not ringkas_alut.empty:
+        c1, c2 = st.columns([3, 2])
+        with c1:
+            fig = px.bar(
+                ringkas_alut.melt("matra", ["unit_aktif", "unit_pengadaan"], var_name="Status", value_name="Unit"),
+                x="matra", y="Unit", color="Status", barmode="stack",
+                color_discrete_map={"unit_aktif": "#b23a3a", "unit_pengadaan": "#e0a0a0"},
+                title="Unit alutsista utama per matra (yang tercantum di tabel)",
+                labels={"matra": ""},
+            )
+            fig.for_each_trace(lambda t: t.update(name={"unit_aktif": "Aktif", "unit_pengadaan": "Dipesan / dibangun"}[t.name]))
+            fig.update_layout(legend_title=None)
+            st.plotly_chart(rapikan(fig, 320), width="stretch")
+        with c2:
+            st.dataframe(
+                ringkas_alut.rename(columns={"matra": "Matra", "jenis": "Jenis", "unit_aktif": "Unit aktif",
+                                             "unit_pengadaan": "Dipesan / dibangun", "tanpa_angka": "Jumlah tidak pasti"}),
+                width="stretch", hide_index=True,
+            )
     st.dataframe(df_alutsista.rename(columns={"matra": "Matra", "alutsista": "Alutsista", "jumlah_perkiraan": "Jumlah (perkiraan)", "status": "Status", "sumber": "Sumber"}),
                  width="stretch", hide_index=True)
     st.caption("Sumber: Wikipedia & liputan media; jumlah bisa berbeda dengan data resmi. Belanja militer: SIPRI Military Expenditure Database (pembulatan).")
