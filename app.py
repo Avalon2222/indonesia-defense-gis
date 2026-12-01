@@ -266,6 +266,23 @@ with tab_jarak:
         "mitra. Pos China di Spratly ada di 500–900 km dari Natuna, dan tidak ada markas TNI dalam radius 500 km dari "
         "pos-pos tersebut. Jarak hanya satu faktor; niat politik, jenis alutsista, dan aliansi jauh lebih menentukan."
     )
+
+    st.subheader("Pulau terluar yang paling jauh dari markas TNI")
+    if df_tni.empty:
+        st.caption("Pilih minimal satu matra di sidebar untuk menghitung jarak ke markas TNI.")
+    else:
+        sepi = geo.pulau_jauh_dari_tni(df_pulau, df_tni, n=10)
+        fig = px.bar(
+            sepi.iloc[::-1], x="jarak_tni_km", y="nama", orientation="h", text="jarak_tni_km",
+            hover_data={"provinsi": True, "tni_terdekat": True, "arah_ke_tni": True},
+            color_discrete_sequence=["#b23a3a"],
+            title="10 pulau terluar / pos perbatasan dengan markas TNI terdekat paling jauh (km)",
+            labels={"jarak_tni_km": "Jarak ke markas TNI terdekat (km)", "nama": ""},
+        )
+        fig.update_traces(texttemplate="%{text:,} km", textposition="outside", cliponaxis=False)
+        st.plotly_chart(rapikan(fig, 400), width="stretch")
+        st.caption("Hanya markas yang tercantum di dataset dan matra yang dipilih di sidebar; pos kecil (Posal, Satrad) "
+                   "yang tidak tercatat bisa membuat jarak sebenarnya lebih pendek.")
     if mode_belajar:
         with st.expander("🎓 Rumus haversine di balik angka ini"):
             st.markdown("Jarak dua titik di permukaan bola (φ = lintang, λ = bujur dalam radian, R = 6.371 km):")
