@@ -69,3 +69,32 @@ def perubahan_tahunan(df: pd.DataFrame, kolom: str = "anggaran_rp_triliun") -> p
     d["selisih"] = (d[kolom] - sebelumnya).where(berurutan)
     d["selisih_persen"] = (d["selisih"] / sebelumnya.where(sebelumnya > 0) * 100).where(berurutan)
     return d[kolom_keluar]
+
+
+URUTAN_MATRA = ["AD", "AL", "AU"]
+
+
+def ringkas_alutsista(df: pd.DataFrame) -> pd.DataFrame:
+    """Ringkasan alutsista per matra: jumlah jenis, unit aktif, unit yang masih dipesan/dibangun,
+    dan jenis yang jumlahnya tidak diketahui (mis. "~25" di CSV terbaca kosong).
+
+    Status yang diawali "aktif" dihitung aktif; selain itu (dipesan, dibangun, pengiriman) masuk pengadaan.
+    """
+    kolom = ["matra", "jenis", "unit_aktif", "unit_pengadaan", "tanpa_angka"]
+    if df.empty:
+        return pd.DataFrame(columns=kolom)
+    jumlah = pd.to_numeric(df["jumlah_perkiraan"], errors="coerce")
+    aktif = df["status"].fillna("").astype(str).str.strip().str.lower().str.startswith("aktif")
+    d = df.assign(
+        unit_aktif=jumlah.where(aktif, 0).fillna(0),
+        unit_pengadaan=jumlah.where(~aktif, 0).fillna(0),
+        tanpa_angka=jumlah.isna().astype(int),
+    )
+    hasil = d.groupby("matra").agg(
+        jenis=("alutsista", "count"), unit_aktif=("unit_aktif", "sum"),
+        unit_pengadaan=("unit_pengadaan", "sum"), tanpa_angka=("tanpa_angka", "sum"),
+    )
+    urut = [m for m in URUTAN_MATRA if m in hasil.index] + sorted(m for m in hasil.index if m not in URUTAN_MATRA)
+    hasil = hasil.loc[urut].reset_index()
+    hasil[["unit_aktif", "unit_pengadaan"]] = hasil[["unit_aktif", "unit_pengadaan"]].astype(int)
+    return hasil[kolom]

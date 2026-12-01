@@ -62,3 +62,19 @@ def test_perubahan_tahunan_tahun_bolong_tidak_dibandingkan():
     assert t.loc[1, "selisih"] == 10.0 and round(t.loc[2, "selisih_persen"], 1) == 10.0
     assert math.isnan(t.loc[3, "selisih"])            # 2023 kosong, 2024 tidak dibandingkan dengan 2022
     assert t.loc[3, "keyakinan"] == "rendah"
+
+
+def test_ringkas_alutsista_per_matra():
+    df = pd.DataFrame({
+        "matra": ["AU", "AD", "AL", "AL", "AU", "AU"],
+        "alutsista": ["Rafale", "Leopard", "Scorpene", "KCR", "F-16", "Sukhoi"],
+        "jumlah_perkiraan": [42, 103, 2, 4, 33, None],
+        "status": ["dipesan 2022; pengiriman mulai 2026", "aktif", "dibangun", " Aktif", "aktif", "aktif"],
+    })
+    r = anggaran.ringkas_alutsista(df)
+    assert list(r["matra"]) == ["AD", "AL", "AU"]
+    au = r.set_index("matra").loc["AU"]
+    assert au["jenis"] == 3 and au["unit_aktif"] == 33 and au["unit_pengadaan"] == 42 and au["tanpa_angka"] == 1
+    al = r.set_index("matra").loc["AL"]
+    assert al["unit_aktif"] == 4 and al["unit_pengadaan"] == 2
+    assert anggaran.ringkas_alutsista(df.iloc[0:0]).empty
