@@ -52,3 +52,20 @@ def belanja_per_personel(df: pd.DataFrame) -> pd.DataFrame:
     hasil = df.assign(usd_ribu_per_personel=belanja / personel.where(personel > 0) * 1000)
     hasil = hasil.dropna(subset=["usd_ribu_per_personel"])
     return hasil.sort_values(["usd_ribu_per_personel", "negara"], ascending=[False, True], kind="mergesort").reset_index(drop=True)
+
+
+def perubahan_tahunan(df: pd.DataFrame, kolom: str = "anggaran_rp_triliun") -> pd.DataFrame:
+    """Selisih anggaran dari tahun sebelumnya, dalam Rp triliun dan persen.
+
+    Hanya dibandingkan dengan tahun tepat sebelumnya; jika ada tahun yang bolong, baris itu tidak punya
+    selisih (NaN) supaya lonjakan dua tahun tidak terbaca sebagai lonjakan satu tahun.
+    """
+    d = df.dropna(subset=["tahun", kolom]).sort_values("tahun").reset_index(drop=True)
+    kolom_keluar = ["tahun", kolom, "selisih", "selisih_persen"]
+    if "keyakinan" in d.columns:
+        kolom_keluar.append("keyakinan")
+    sebelumnya = d[kolom].shift(1)
+    berurutan = d["tahun"].diff() == 1
+    d["selisih"] = (d[kolom] - sebelumnya).where(berurutan)
+    d["selisih_persen"] = (d["selisih"] / sebelumnya.where(sebelumnya > 0) * 100).where(berurutan)
+    return d[kolom_keluar]

@@ -51,3 +51,14 @@ def test_belanja_per_personel():
     assert list(hasil["negara"]) == ["B", "A"]  # C tanpa personel dilewati
     assert hasil.loc[0, "usd_ribu_per_personel"] == pytest.approx(298.0)
     assert hasil.loc[1, "usd_ribu_per_personel"] == pytest.approx(25.0)
+
+
+def test_perubahan_tahunan_tahun_bolong_tidak_dibandingkan():
+    df = pd.DataFrame({"tahun": [2022, 2020, 2021, 2024], "anggaran_rp_triliun": [121.0, 100.0, 110.0, 150.0],
+                       "keyakinan": ["sedang"] * 3 + ["rendah"]})
+    t = anggaran.perubahan_tahunan(df)
+    assert list(t["tahun"]) == [2020, 2021, 2022, 2024]
+    assert math.isnan(t.loc[0, "selisih"])
+    assert t.loc[1, "selisih"] == 10.0 and round(t.loc[2, "selisih_persen"], 1) == 10.0
+    assert math.isnan(t.loc[3, "selisih"])            # 2023 kosong, 2024 tidak dibandingkan dengan 2022
+    assert t.loc[3, "keyakinan"] == "rendah"

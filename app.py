@@ -313,6 +313,22 @@ with tab_stat:
         st.metric(f"Pertumbuhan rata-rata per tahun (CAGR {tumbuh['tahun_awal']}–{tumbuh['tahun_akhir']})",
                   f"{tumbuh['cagr_persen']:.1f}%",
                   help="Dihitung dari tahun pertama ke tahun terakhir yang keyakinan datanya sedang/tinggi; usulan RAPBN tidak dipakai.")
+    with st.expander("Perubahan anggaran dari tahun ke tahun"):
+        yoy = anggaran.perubahan_tahunan(df_anggaran).dropna(subset=["selisih"])
+        if yoy.empty:
+            st.caption("Belum ada dua tahun berurutan untuk dibandingkan.")
+        else:
+            fig = px.bar(yoy, x="tahun", y="selisih_persen", text="selisih_persen",
+                         color=yoy["selisih_persen"].map(lambda v: "Naik" if v >= 0 else "Turun"),
+                         color_discrete_map={"Naik": "#b23a3a", "Turun": "#5b7fa6"},
+                         title="Perubahan pagu dari tahun sebelumnya (%)",
+                         labels={"selisih_persen": "% perubahan", "tahun": "", "color": ""},
+                         hover_data={"selisih": ":.1f", "anggaran_rp_triliun": ":.1f"})
+            fig.update_traces(texttemplate="%{text:+.1f}%", textposition="outside", cliponaxis=False)
+            fig.update_xaxes(dtick=1)
+            st.plotly_chart(rapikan(fig, 360), width="stretch")
+            if yoy.iloc[-1].get("keyakinan") == "rendah":
+                st.caption(f"Angka {int(yoy.iloc[-1]['tahun'])} masih usulan (keyakinan rendah), bukan pagu yang sudah disahkan.")
 
     st.subheader("Perbandingan kawasan (2024)")
     c1, c2 = st.columns(2)
