@@ -157,6 +157,26 @@ def tabel_jarak(df_asing: pd.DataFrame, df_tni: pd.DataFrame, df_pulau: pd.DataF
     return tabel.sort_values(["jarak_pulau_km", "nama"], kind="mergesort").reset_index(drop=True)
 
 
+def pulau_jauh_dari_tni(df_pulau: pd.DataFrame, df_tni: pd.DataFrame, n: int = 10) -> pd.DataFrame:
+    """Pulau terluar / pos perbatasan yang paling jauh dari markas TNI mana pun (titik yang paling "sendirian").
+
+    Satu baris per pulau: nama, provinsi, markas TNI terdekat, jaraknya (km), dan arah dari pulau ke markas itu.
+    Pulau tanpa koordinat lengkap dilewati. Jarak seri diurutkan menurut nama supaya stabil.
+    """
+    kolom = ["nama", "provinsi", "tni_terdekat", "jarak_tni_km", "arah_ke_tni"]
+    baris = []
+    if not df_tni.empty:
+        for _, p in df_pulau.dropna(subset=["lat", "lon"]).iterrows():
+            tni, jarak = titik_terdekat(p["lat"], p["lon"], df_tni)
+            baris.append({
+                "nama": p["nama"], "provinsi": p.get("provinsi", ""), "tni_terdekat": tni["nama"],
+                "jarak_tni_km": round(jarak), "arah_ke_tni": arah_kompas(p["lat"], p["lon"], tni["lat"], tni["lon"]),
+            })
+    tabel = pd.DataFrame(baris, columns=kolom)
+    tabel = tabel.sort_values(["jarak_tni_km", "nama"], ascending=[False, True], kind="mergesort").reset_index(drop=True)
+    return tabel.head(max(n, 0))
+
+
 def kelompok_negara(negara_operator: str) -> str:
     """Sederhanakan teks operator ("Australia (+ AS rotasi)") jadi satu label negara utama."""
     if not isinstance(negara_operator, str):

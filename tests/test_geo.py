@@ -255,3 +255,18 @@ def test_kelompok_negara_ejaan_inggris_amerika(teks):
 def test_kelompok_negara_asean_dan_usulan_bukan_amerika():
     assert geo.kelompok_negara("ASEAN") == "Lainnya"
     assert geo.kelompok_negara("Usulan bersama") == "Lainnya"
+
+
+def test_pulau_jauh_dari_tni_urut_terjauh():
+    tni = pd.DataFrame({"nama": ["Lanal Ranai", "Lantamal Kupang"], "lat": [3.95, -10.17], "lon": [108.38, 123.6]})
+    pulau = pd.DataFrame({
+        "nama": ["Pulau Sekatung", "Pulau Batek", "Pulau Rondo", "Tanpa Koordinat"],
+        "provinsi": ["Kepulauan Riau", "NTT", "Aceh", "X"],
+        "lat": [4.79, -9.26, 6.08, None], "lon": [108.0, 123.99, 95.11, None],
+    })
+    t = geo.pulau_jauh_dari_tni(pulau, tni)
+    assert list(t["nama"]) == ["Pulau Rondo", "Pulau Batek", "Pulau Sekatung"]
+    assert t.loc[0, "tni_terdekat"] == "Lanal Ranai" and t.loc[0, "jarak_tni_km"] > 1400
+    assert t.loc[0, "arah_ke_tni"] == geo.arah_kompas(6.08, 95.11, 3.95, 108.38)
+    assert len(geo.pulau_jauh_dari_tni(pulau, tni, n=1)) == 1
+    assert geo.pulau_jauh_dari_tni(pulau, tni.iloc[0:0]).empty
