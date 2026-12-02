@@ -58,3 +58,35 @@ def cek_kualitas(df_tni: pd.DataFrame, df_anggaran: pd.DataFrame, df_alutsista: 
         catat("Matra alutsista tidak dikenal", matra_asing, matra_asing > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(df_tni: pd.DataFrame, df_anggaran: pd.DataFrame, df_kawasan: pd.DataFrame, df_alutsista: pd.DataFrame, n_teratas: int = 5) -> str:
+    """Laporan Markdown: markas per matra, anggaran terbaru dan pertumbuhannya, peringkat kawasan, alutsista per matra."""
+    baris = ["# Indonesia Defense GIS: ringkasan data pertahanan", ""]
+    if not df_tni.empty:
+        per_matra = df_tni["matra"].value_counts()
+        baris.append(f"- Markas TNI terpetakan: **{len(df_tni)}** (" + ", ".join(f"{m} {n}" for m, n in per_matra.items()) + ")")
+    if not df_anggaran.empty:
+        d = df_anggaran.dropna(subset=["tahun"]).sort_values("tahun")
+        akhir = d.iloc[-1]
+        tumbuh = anggaran.pertumbuhan_anggaran(df_anggaran)
+        baris.append(f"- Anggaran pertahanan {int(akhir['tahun'])}: **Rp {akhir['anggaran_rp_triliun']:.1f} triliun** "
+                     f"({akhir['persen_pdb']:.1f}% PDB, keyakinan {akhir['keyakinan']})")
+        if tumbuh["tahun_awal"] is not None:
+            baris.append(f"- Pertumbuhan majemuk {tumbuh['tahun_awal']}–{tumbuh['tahun_akhir']}: **{tumbuh['cagr_persen']:.1f}% per tahun**")
+    if not df_kawasan.empty:
+        k = df_kawasan.sort_values("belanja_usd_miliar_2024", ascending=False, kind="mergesort").reset_index(drop=True)
+        posisi = k.index[k["negara"] == "Indonesia"]
+        if len(posisi):
+            baris.append(f"- Peringkat belanja militer Indonesia di kawasan: **{int(posisi[0]) + 1} dari {len(k)}**")
+        baris += ["", "## Belanja militer kawasan 2024", "", "| Negara | USD miliar | % PDB | Personel aktif (ribu) |", "|---|---|---|---|"]
+        baris += [f"| {r.negara} | {r.belanja_usd_miliar_2024:.1f} | {r.persen_pdb_2024:.1f} | {r.personel_aktif_ribu:.0f} |" for r in k.head(n_teratas).itertuples()]
+    if not df_anggaran.empty:
+        baris += ["", "## Anggaran pertahanan Indonesia", "", "| Tahun | Rp triliun | % PDB | Keyakinan |", "|---|---|---|---|"]
+        baris += [f"| {int(r.tahun)} | {r.anggaran_rp_triliun:.1f} | {r.persen_pdb:.1f} | {r.keyakinan} |" for r in d.itertuples()]
+    if not df_alutsista.empty:
+        ringkas = anggaran.ringkas_alutsista(df_alutsista)
+        baris += ["", "## Alutsista per matra", "", "| Matra | Jenis | Unit aktif | Unit pengadaan | Tanpa angka |", "|---|---|---|---|---|"]
+        baris += [f"| {r.matra} | {int(r.jenis)} | {int(r.unit_aktif)} | {int(r.unit_pengadaan)} | {int(r.tanpa_angka)} |" for r in ringkas.itertuples()]
+    baris += ["", "_Sumber: Kemenkeu, SIPRI, IISS, Wikipedia (lihat kolom sumber tiap tabel); diolah di Indonesia Defense GIS._"]
+    return "\n".join(baris)
