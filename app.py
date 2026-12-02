@@ -19,7 +19,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import anggaran, geo, muat_data
+from src import anggaran, geo, laporan, muat_data
 from src.peta import LABEL_PULAU, WARNA_MATRA, WARNA_NEGARA, buat_peta, legenda_html
 
 # ----------------------------------------------------------------------------
@@ -443,6 +443,10 @@ with tab_data:
     kolom_config = {"url_sumber": st.column_config.LinkColumn("Sumber (link)")} if "url_sumber" in df_pilih.columns else None
     st.dataframe(df_pilih.replace("", "–"), width="stretch", hide_index=True, column_config=kolom_config, height=420)
     st.download_button("⬇️ Download CSV", df_pilih.to_csv(index=False).encode("utf-8"), file_name=nama_file, mime="text/csv")
+    with st.expander("🩺 Cek kualitas data"):
+        st.caption("Pemeriksaan otomatis: ID ganda, koordinat di luar Indonesia, tahun anggaran ganda atau terlewat, nilai tidak wajar, "
+                   "alutsista tanpa angka. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+        st.dataframe(laporan.cek_kualitas(df_tni_semua, df_anggaran, df_alutsista), width="stretch", hide_index=True)
 
     st.subheader("Catatan kejujuran data")
     st.markdown(
