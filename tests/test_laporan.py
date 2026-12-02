@@ -65,3 +65,17 @@ def test_laporan_markdown_tanpa_data():
     tni, angg, kaw, alut = _data()
     teks = laporan.laporan_markdown(tni.iloc[0:0], angg.iloc[0:0], kaw.iloc[0:0], alut.iloc[0:0])
     assert teks.startswith("# Indonesia Defense GIS") and "##" not in teks
+
+
+def test_teks_bagikan_lengkap_dan_dipotong():
+    tni, angg, kaw, _ = _data()
+    teks = laporan.teks_bagikan(tni, angg, kaw)
+    assert teks.startswith(f"Indonesia Defense GIS: {len(tni)} markas TNI terpetakan, anggaran pertahanan ")
+    assert "tumbuh" in teks and "Peringkat" in teks and teks.endswith("#pertahanan #GIS") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(tni, angg, kaw, batas=40)
+    assert len(pendek) <= 40 and pendek.endswith("…")
+
+
+def test_teks_bagikan_kosong():
+    tni, angg, kaw, _ = _data()
+    assert "belum ada data" in laporan.teks_bagikan(tni.iloc[0:0], angg.iloc[0:0], kaw)
