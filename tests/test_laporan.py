@@ -48,3 +48,20 @@ def test_cek_kualitas_kosong():
     hasil = _idx(laporan.cek_kualitas(tni.iloc[0:0], angg.iloc[0:0], alut.iloc[0:0]))
     assert list(hasil.index) == ["Markas TNI", "Tahun anggaran", "Jenis alutsista"]
     assert (hasil["status"] == "perhatian").all()
+
+
+def test_laporan_markdown_lengkap():
+    tni, angg, kaw, alut = _data()
+    teks = laporan.laporan_markdown(tni, angg, kaw, alut)
+    akhir = angg.sort_values("tahun").iloc[-1]
+    assert teks.startswith("# Indonesia Defense GIS: ringkasan data pertahanan")
+    assert f"Markas TNI terpetakan: **{len(tni)}**" in teks
+    assert f"Anggaran pertahanan {int(akhir['tahun'])}: **Rp {akhir['anggaran_rp_triliun']:.1f} triliun**" in teks
+    assert "Pertumbuhan majemuk" in teks and "Peringkat belanja militer Indonesia di kawasan: **" in teks
+    assert "## Belanja militer kawasan 2024" in teks and "## Alutsista per matra" in teks and "| AU |" in teks
+
+
+def test_laporan_markdown_tanpa_data():
+    tni, angg, kaw, alut = _data()
+    teks = laporan.laporan_markdown(tni.iloc[0:0], angg.iloc[0:0], kaw.iloc[0:0], alut.iloc[0:0])
+    assert teks.startswith("# Indonesia Defense GIS") and "##" not in teks

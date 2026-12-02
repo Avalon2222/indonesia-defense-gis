@@ -443,6 +443,9 @@ with tab_data:
     kolom_config = {"url_sumber": st.column_config.LinkColumn("Sumber (link)")} if "url_sumber" in df_pilih.columns else None
     st.dataframe(df_pilih.replace("", "–"), width="stretch", hide_index=True, column_config=kolom_config, height=420)
     st.download_button("⬇️ Download CSV", df_pilih.to_csv(index=False).encode("utf-8"), file_name=nama_file, mime="text/csv")
+    st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(df_tni_semua, df_anggaran, df_kawasan, df_alutsista).encode("utf-8"),
+                       file_name="laporan_pertahanan.md", mime="text/markdown",
+                       help="Markas per matra, anggaran dan pertumbuhannya, peringkat kawasan, dan alutsista per matra dalam format Markdown.")
     with st.expander("🩺 Cek kualitas data"):
         st.caption("Pemeriksaan otomatis: ID ganda, koordinat di luar Indonesia, tahun anggaran ganda atau terlewat, nilai tidak wajar, "
                    "alutsista tanpa angka. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
