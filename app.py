@@ -446,6 +446,9 @@ with tab_data:
     st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(df_tni_semua, df_anggaran, df_kawasan, df_alutsista).encode("utf-8"),
                        file_name="laporan_pertahanan.md", mime="text/markdown",
                        help="Markas per matra, anggaran dan pertumbuhannya, peringkat kawasan, dan alutsista per matra dalam format Markdown.")
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum data pertahanan. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(df_tni_semua, df_anggaran, df_kawasan), language=None)
     with st.expander("🩺 Cek kualitas data"):
         st.caption("Pemeriksaan otomatis: ID ganda, koordinat di luar Indonesia, tahun anggaran ganda atau terlewat, nilai tidak wajar, "
                    "alutsista tanpa angka. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

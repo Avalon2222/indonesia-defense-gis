@@ -90,3 +90,27 @@ def laporan_markdown(df_tni: pd.DataFrame, df_anggaran: pd.DataFrame, df_kawasan
         baris += [f"| {r.matra} | {int(r.jenis)} | {int(r.unit_aktif)} | {int(r.unit_pengadaan)} | {int(r.tanpa_angka)} |" for r in ringkas.itertuples()]
     baris += ["", "_Sumber: Kemenkeu, SIPRI, IISS, Wikipedia (lihat kolom sumber tiap tabel); diolah di Indonesia Defense GIS._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(df_tni: pd.DataFrame, df_anggaran: pd.DataFrame, df_kawasan: pd.DataFrame, batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum data pertahanan, siap ditempel ke media sosial."""
+    if df_anggaran.empty and df_tni.empty:
+        return "Indonesia Defense GIS: belum ada data yang dimuat."
+    bagian = [f"Indonesia Defense GIS: {len(df_tni)} markas TNI terpetakan"]
+    if not df_anggaran.empty:
+        d = df_anggaran.dropna(subset=["tahun"]).sort_values("tahun")
+        akhir = d.iloc[-1]
+        bagian.append(f"anggaran pertahanan {int(akhir['tahun'])} Rp {akhir['anggaran_rp_triliun']:.0f} T ({akhir['persen_pdb']:.1f}% PDB)")
+        tumbuh = anggaran.pertumbuhan_anggaran(df_anggaran)
+        if tumbuh["tahun_awal"] is not None:
+            bagian.append(f"tumbuh {tumbuh['cagr_persen']:.1f}%/tahun sejak {tumbuh['tahun_awal']}")
+    teks = ", ".join(bagian) + "."
+    if not df_kawasan.empty:
+        k = df_kawasan.sort_values("belanja_usd_miliar_2024", ascending=False, kind="mergesort").reset_index(drop=True)
+        posisi = k.index[k["negara"] == "Indonesia"]
+        if len(posisi):
+            teks += f" Peringkat {int(posisi[0]) + 1} dari {len(k)} negara kawasan."
+    teks += " #pertahanan #GIS"
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks
