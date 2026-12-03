@@ -19,7 +19,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import anggaran, geo, glosarium, laporan, muat_data
+from src import anggaran, geo, glosarium, laporan, muat_data, tautan
 from src.peta import LABEL_PULAU, WARNA_MATRA, WARNA_NEGARA, buat_peta, legenda_html
 
 # ----------------------------------------------------------------------------
@@ -77,6 +77,12 @@ df_tni_semua, df_pulau, df_alki, df_asing_semua, df_anggaran, df_kawasan, df_alu
 # 2. SIDEBAR: filter & pilihan
 # ----------------------------------------------------------------------------
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.title("🛡️ WebGIS Pertahanan")
     st.caption("Peta interaktif markas TNI, perbatasan, dan pangkalan asing di kawasan.")
 
@@ -90,19 +96,22 @@ with st.sidebar:
     }
 
     st.subheader("Filter")
-    matra = st.multiselect("Matra TNI", ["AD", "AL", "AU", "Gabungan"], default=["AD", "AL", "AU", "Gabungan"])
+    matra = st.multiselect("Matra TNI", ["AD", "AL", "AU", "Gabungan"], default=tautan.baca_daftar(
+        params_url, "matra", ["AD", "AL", "AU", "Gabungan"], ["AD", "AL", "AU", "Gabungan"]))
     negara_pilihan = st.multiselect(
         "Negara operator pangkalan asing",
         sorted(df_asing_semua["negara"].unique()),
-        default=sorted(df_asing_semua["negara"].unique()),
+        default=tautan.baca_daftar(params_url, "negara", sorted(df_asing_semua["negara"].unique()),
+                                   sorted(df_asing_semua["negara"].unique())),
     )
-    radius_km = st.multiselect("Ring radius (km)", [250, 500, 1000, 1500], default=[500, 1000])
+    radius_km = st.multiselect("Ring radius (km)", [250, 500, 1000, 1500],
+                               default=tautan.baca_daftar(params_url, "ring", [250, 500, 1000, 1500], [500, 1000]))
 
     st.subheader("Distance analysis")
     nama_terpilih = st.selectbox(
         "Pilih satu pangkalan asing",
-        ["(tidak ada)"] + df_asing_semua.sort_values("nama")["nama"].tolist(),
-        index=0,
+        (pilihan_pangkalan := ["(tidak ada)"] + df_asing_semua.sort_values("nama")["nama"].tolist()),
+        index=pilihan_pangkalan.index(tautan.baca_pilihan(params_url, "pangkalan", pilihan_pangkalan, "(tidak ada)")),
         help="Peta akan menarik garis ke markas TNI dan pulau terluar terdekat.",
     )
 
