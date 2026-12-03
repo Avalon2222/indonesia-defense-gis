@@ -115,6 +115,14 @@ with st.sidebar:
         help="Peta akan menarik garis ke markas TNI dan pulau terluar terdekat.",
     )
 
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"matra": matra, "negara": negara_pilihan, "ring": radius_km, "pangkalan": nama_terpilih}
+    bawaan_url = {"matra": ["AD", "AL", "AU", "Gabungan"], "negara": sorted(df_asing_semua["negara"].unique()),
+                  "ring": [500, 1000], "pangkalan": "(tidak ada)"}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     mode_belajar = st.toggle("🎓 Learning mode", value=False, help="Tampilkan rumus dan potongan kode di setiap bagian.")
     st.caption("Data publik, koordinat perkiraan. Lihat tab *Data & Sumber*.")
 
