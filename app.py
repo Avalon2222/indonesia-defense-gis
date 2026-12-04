@@ -19,7 +19,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import anggaran, geo, glosarium, laporan, muat_data, tautan
+from src import aksesibel, anggaran, geo, glosarium, laporan, muat_data, tautan
 from src.peta import LABEL_PULAU, WARNA_MATRA, WARNA_NEGARA, buat_peta, legenda_html
 
 # ----------------------------------------------------------------------------
@@ -232,7 +232,7 @@ with tab_jarak:
     fig.update_traces(texttemplate="%{text:,} km", textposition="outside", cliponaxis=False)
     fig.update_layout(yaxis=dict(categoryorder="total descending", autorange="reversed"))
     fig.update_xaxes(range=[0, teratas["jarak_pulau_km"].max() * 1.2])
-    st.plotly_chart(rapikan(fig, 640), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g1", rapikan(fig, 640), width="stretch")
 
     c1, c2 = st.columns(2)
     with c1:
@@ -249,7 +249,7 @@ with tab_jarak:
         )
         fig2.update_traces(textposition="outside", cliponaxis=False)
         fig2.update_layout(showlegend=False)
-        st.plotly_chart(rapikan(fig2, 380), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g2", rapikan(fig2, 380), width="stretch")
     with c2:
         dalam = pd.DataFrame(
             {
@@ -265,7 +265,7 @@ with tab_jarak:
                       title="Pangkalan asing menurut jarak ke batas Indonesia",
                       color_discrete_sequence=["#b23a3a"])
         fig3.update_traces(textposition="outside", cliponaxis=False)
-        st.plotly_chart(rapikan(fig3, 380), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g3", rapikan(fig3, 380), width="stretch")
 
     st.markdown("**Tabel lengkap** (klik judul kolom untuk mengurutkan):")
     st.dataframe(
@@ -297,7 +297,7 @@ with tab_jarak:
             labels={"jarak_tni_km": "Jarak ke markas TNI terdekat (km)", "nama": ""},
         )
         fig.update_traces(texttemplate="%{text:,} km", textposition="outside", cliponaxis=False)
-        st.plotly_chart(rapikan(fig, 400), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g4", rapikan(fig, 400), width="stretch")
         st.caption("Hanya markas yang tercantum di dataset dan matra yang dipilih di sidebar; pos kecil (Posal, Satrad) "
                    "yang tidak tercatat bisa membuat jarak sebenarnya lebih pendek.")
     if mode_belajar:
@@ -334,13 +334,13 @@ with tab_stat:
         )
         fig.update_traces(texttemplate="%{text:.0f}", textposition="outside", cliponaxis=False)
         fig.update_xaxes(dtick=1)
-        st.plotly_chart(rapikan(fig, 420), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g5", rapikan(fig, 420), width="stretch")
     with c2:
         fig = px.line(df_anggaran, x="tahun", y="persen_pdb", markers=True, title="Anggaran pertahanan (% PDB, perkiraan)",
                       labels={"persen_pdb": "% PDB", "tahun": ""}, color_discrete_sequence=["#b23a3a"])
         fig.update_yaxes(range=[0, max(1.6, df_anggaran["persen_pdb"].max() * 1.2)])
         fig.update_xaxes(dtick=2)
-        st.plotly_chart(rapikan(fig, 420), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g6", rapikan(fig, 420), width="stretch")
     st.caption("Angka pagu awal APBN (bukan realisasi), dibulatkan dari Nota Keuangan & liputan media. Nilai 2026 adalah usulan RAPBN; warna muda = keyakinan rendah.")
     tumbuh = anggaran.pertumbuhan_anggaran(df_anggaran)
     if tumbuh["tahun_awal"] is not None:
@@ -360,7 +360,7 @@ with tab_stat:
                          hover_data={"selisih": ":.1f", "anggaran_rp_triliun": ":.1f"})
             fig.update_traces(texttemplate="%{text:+.1f}%", textposition="outside", cliponaxis=False)
             fig.update_xaxes(dtick=1)
-            st.plotly_chart(rapikan(fig, 360), width="stretch")
+            aksesibel.tampilkan_grafik(st, "g7", rapikan(fig, 360), width="stretch")
             if yoy.iloc[-1].get("keyakinan") == "rendah":
                 st.caption(f"Angka {int(yoy.iloc[-1]['tahun'])} masih usulan (keyakinan rendah), bukan pagu yang sudah disahkan.")
 
@@ -375,7 +375,7 @@ with tab_stat:
                      labels={"belanja_usd_miliar_2024": "US$ miliar", "negara": ""})
         fig.update_traces(texttemplate="%{text:,.1f}", textposition="outside", cliponaxis=False)
         fig.update_layout(showlegend=False)
-        st.plotly_chart(rapikan(fig, 440), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g8", rapikan(fig, 440), width="stretch")
     with c2:
         urut2 = df_kawasan.sort_values("persen_pdb_2024", ascending=True)
         fig = px.bar(urut2, x="persen_pdb_2024", y="negara", orientation="h", text="persen_pdb_2024",
@@ -384,7 +384,7 @@ with tab_stat:
         fig.update_traces(texttemplate="%{text:.1f}%", textposition="outside", cliponaxis=False)
         fig.update_layout(showlegend=False)
         fig.update_xaxes(range=[0, urut2["persen_pdb_2024"].max() * 1.25])
-        st.plotly_chart(rapikan(fig, 440), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g9", rapikan(fig, 440), width="stretch")
     per_personel = anggaran.belanja_per_personel(df_kawasan).iloc[::-1]
     fig = px.bar(per_personel, x="usd_ribu_per_personel", y="negara", orientation="h", text="usd_ribu_per_personel",
                  color="negara", color_discrete_map=warna_negara_stat,
@@ -392,7 +392,7 @@ with tab_stat:
                  labels={"usd_ribu_per_personel": "US$ ribu per personel", "negara": ""})
     fig.update_traces(texttemplate="%{text:,.0f}", textposition="outside", cliponaxis=False)
     fig.update_layout(showlegend=False)
-    st.plotly_chart(rapikan(fig, 420), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g10", rapikan(fig, 420), width="stretch")
     st.caption("Belanja dibagi jumlah personel aktif (IISS). Angka besar biasanya berarti militer kecil berteknologi tinggi; "
                "angka kecil berarti sebagian besar anggaran habis untuk gaji pasukan yang besar.")
     st.info(
@@ -415,7 +415,7 @@ with tab_stat:
             )
             fig.for_each_trace(lambda t: t.update(name={"unit_aktif": "Aktif", "unit_pengadaan": "Dipesan / dibangun"}[t.name]))
             fig.update_layout(legend_title=None)
-            st.plotly_chart(rapikan(fig, 320), width="stretch")
+            aksesibel.tampilkan_grafik(st, "g11", rapikan(fig, 320), width="stretch")
         with c2:
             st.dataframe(
                 ringkas_alut.rename(columns={"matra": "Matra", "jenis": "Jenis", "unit_aktif": "Unit aktif",
