@@ -19,7 +19,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import aksesibel, anggaran, geo, glosarium, laporan, muat_data, tautan
+from src import aksesibel, anggaran, geo, glosarium, kesegaran, laporan, muat_data, tautan
 from src.peta import LABEL_PULAU, WARNA_MATRA, WARNA_NEGARA, buat_peta, legenda_html
 
 # ----------------------------------------------------------------------------
@@ -159,6 +159,15 @@ k3.metric("Pangkalan asing di kawasan", len(df_asing))
 k4.metric("Negara operator", df_asing["negara"].nunique())
 paling_dekat = tabel_jarak.iloc[0]
 k5.metric("Asing terdekat ke batas RI", f"{paling_dekat['jarak_pulau_km']:,} km", help=f"{paling_dekat['nama']} → {paling_dekat['pulau_terdekat']}")
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Anggaran pertahanan Indonesia", df_anggaran["tahun"], "tahunan", jenis="tahun"),
+    kesegaran.ringkas_dataset("Belanja militer kawasan (SIPRI)", [2024], "statis", jenis="tahun", baris=len(df_kawasan)),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 tab_peta, tab_jarak, tab_stat, tab_data, tab_cara = st.tabs(
     ["🗺️ Map", "📏 Distance analysis", "📊 Stats", "📋 Data & Sources", "🧭 How it works"]
@@ -487,6 +496,12 @@ with tab_data:
 # 5e. TAB CARA KERJA
 # ----------------------------------------------------------------------------
 with tab_cara:
+    # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
+    with st.expander("📅 Cakupan & kesegaran data"):
+        st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
+                   "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
+        st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: ALKI", key="cari_istilah")
