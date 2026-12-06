@@ -19,7 +19,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import aksesibel, anggaran, geo, glosarium, kesegaran, laporan, muat_data, tautan
+from src import aksesibel, anggaran, geo, glosarium, kesegaran, laporan, muat_data, panduan, tautan
 from src.peta import LABEL_PULAU, WARNA_MATRA, WARNA_NEGARA, buat_peta, legenda_html
 
 # ----------------------------------------------------------------------------
@@ -168,15 +168,25 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Belanja militer kawasan (SIPRI)", [2024], "statis", jenis="tahun", baris=len(df_kawasan)),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
 
-tab_peta, tab_jarak, tab_stat, tab_data, tab_cara = st.tabs(
-    ["🗺️ Map", "📏 Distance analysis", "📊 Stats", "📋 Data & Sources", "🧭 How it works"]
-)
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
+
+LABEL_TAB = ["🗺️ Map", "📏 Distance analysis", "📊 Stats", "📋 Data & Sources", "🧭 How it works"]
+tab_peta, tab_jarak, tab_stat, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ----------------------------------------------------------------------------
 # 5a. TAB PETA
 # ----------------------------------------------------------------------------
 with tab_peta:
+    tampilkan_tip(LABEL_TAB[0])
     if terpilih is not None:
         c1, c2, c3 = st.columns(3)
         c1.info(f"**Terpilih:** {terpilih['nama']}  \n{terpilih['negara_operator']} · {terpilih['jenis']}")
@@ -217,6 +227,7 @@ Di Streamlit, peta ditempel dengan `st_folium(m, returned_objects=[])`.
 # 5b. TAB ANALISIS JARAK
 # ----------------------------------------------------------------------------
 with tab_jarak:
+    tampilkan_tip(LABEL_TAB[1])
     st.subheader("Seberapa dekat tiap pangkalan asing ke wilayah Indonesia?")
     st.markdown(
         "Untuk setiap pangkalan asing dihitung **jarak garis lurus** (great-circle) ke markas TNI terdekat dan ke "
@@ -331,6 +342,7 @@ Mengapa bukan Pythagoras biasa? Karena bumi bulat: 1° bujur di khatulistiwa ≈
 # 5c. TAB STATISTIK
 # ----------------------------------------------------------------------------
 with tab_stat:
+    tampilkan_tip(LABEL_TAB[2])
     st.subheader("Anggaran pertahanan Indonesia")
     c1, c2 = st.columns([3, 2])
     with c1:
@@ -453,6 +465,7 @@ Konsekuensinya, pembaca harus sadar bahwa sumbunya logaritmik; karena itu dituli
 # 5d. TAB DATA & SUMBER
 # ----------------------------------------------------------------------------
 with tab_data:
+    tampilkan_tip(LABEL_TAB[3])
     st.subheader("Dataset")
     st.markdown(DISCLAIMER)
     pilih = st.radio("Select table", ["Markas TNI", "Pulau terluar & perbatasan", "Pangkalan asing", "ALKI", "Anggaran Indonesia", "Anggaran kawasan", "Alutsista"], horizontal=True)
@@ -496,6 +509,7 @@ with tab_data:
 # 5e. TAB CARA KERJA
 # ----------------------------------------------------------------------------
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[4])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
