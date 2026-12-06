@@ -43,6 +43,16 @@ Spratly dari Natuna? Markas TNI mana yang paling dekat dengan pangkalan AS di Da
 lebih mudah dijawab lewat peta daripada lewat teks. Sekaligus, proyek ini menjadi latihan membangun **Sistem Informasi
 Geografis berbasis web (WebGIS)** dengan Python: koordinat, lapisan peta, buffer radius, dan pencarian tetangga terdekat.
 
+## 🚀 Mulai dari sini
+
+**Seberapa dekat pangkalan militer asing dengan wilayah Indonesia?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **🗺️ Map**: Lihat markas TNI dan pangkalan asing, lalu nyalakan Lingkaran jarak di sidebar.
+2. **📏 Distance analysis**: Cek jarak lurus antara markas TNI, pangkalan asing, dan pulau terluar.
+3. **📊 Stats**: Bandingkan anggaran pertahanan Indonesia dengan negara lain di kawasan.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
