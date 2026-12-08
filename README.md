@@ -174,6 +174,20 @@ sidebar agar setiap bagian menampilkan kode di baliknya.
 - [ ] Versi Leaflet.js murni + API FastAPI agar dapat disematkan di situs web mana pun.
 - [ ] Deploy ke Streamlit Community Cloud.
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). WebGIS Pertahanan Indonesia [Perangkat lunak]. GitHub. https://github.com/Avalon2222/indonesia-defense-gis. Aplikasi web: https://indonesia-defense-gis.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [Wikipedia bahasa Indonesia dan Inggris (koordinat dan daftar lokasi)](https://www.wikipedia.org/), Wikimedia Foundation. Lisensi: CC BY-SA 4.0
+- [SIPRI Military Expenditure Database](https://www.sipri.org/databases/milex), Stockholm International Peace Research Institute
+- [Markas TNI, pulau terluar, ALKI, pangkalan asing, dan anggaran pertahanan](https://github.com/Avalon2222/indonesia-defense-gis/blob/main/data/SUMBER_DATA.md), Avalon2222. Lisensi: MIT
+
 ## Lisensi
 
 Kode: MIT. Data: kompilasi dari sumber publik yang disebutkan pada setiap baris; gunakan dengan menyebut sumber aslinya.
