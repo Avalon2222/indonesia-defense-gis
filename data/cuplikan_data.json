@@ -1,0 +1,115 @@
+{
+  "dibuat": "2026-12-09T13:15:27+07:00",
+  "berkas": {
+    "alki.csv": {
+      "nama": "alki.csv",
+      "ukuran": 724,
+      "baris": 18,
+      "kolom": [
+        "alki",
+        "urutan",
+        "lat",
+        "lon",
+        "keterangan"
+      ],
+      "sidik": "e11db47ca368"
+    },
+    "alutsista.csv": {
+      "nama": "alutsista.csv",
+      "ukuran": 962,
+      "baris": 13,
+      "kolom": [
+        "matra",
+        "alutsista",
+        "jumlah_perkiraan",
+        "status",
+        "sumber"
+      ],
+      "sidik": "54273072a6d2"
+    },
+    "anggaran_indonesia.csv": {
+      "nama": "anggaran_indonesia.csv",
+      "ukuran": 911,
+      "baris": 12,
+      "kolom": [
+        "tahun",
+        "anggaran_rp_triliun",
+        "persen_pdb",
+        "keyakinan",
+        "catatan",
+        "sumber"
+      ],
+      "sidik": "3d64b033872d"
+    },
+    "anggaran_kawasan.csv": {
+      "nama": "anggaran_kawasan.csv",
+      "ukuran": 677,
+      "baris": 10,
+      "kolom": [
+        "negara",
+        "belanja_usd_miliar_2024",
+        "persen_pdb_2024",
+        "personel_aktif_ribu",
+        "keyakinan",
+        "sumber"
+      ],
+      "sidik": "34dc525e458e"
+    },
+    "markas_tni.csv": {
+      "nama": "markas_tni.csv",
+      "ukuran": 11148,
+      "baris": 65,
+      "kolom": [
+        "id",
+        "nama",
+        "matra",
+        "jenis",
+        "kota",
+        "provinsi",
+        "lat",
+        "lon",
+        "keterangan",
+        "sumber",
+        "url_sumber"
+      ],
+      "sidik": "fd0b31586258"
+    },
+    "pangkalan_asing.csv": {
+      "nama": "pangkalan_asing.csv",
+      "ukuran": 7648,
+      "baris": 37,
+      "kolom": [
+        "id",
+        "nama",
+        "negara_operator",
+        "negara_tuan_rumah",
+        "jenis",
+        "lat",
+        "lon",
+        "status",
+        "keterangan",
+        "sumber",
+        "url_sumber"
+      ],
+      "sidik": "533559fc6e4e"
+    },
+    "pulau_terluar_perbatasan.csv": {
+      "nama": "pulau_terluar_perbatasan.csv",
+      "ukuran": 4267,
+      "baris": 24,
+      "kolom": [
+        "id",
+        "nama",
+        "jenis",
+        "provinsi",
+        "lat",
+        "lon",
+        "berbatasan_dengan",
+        "keterangan",
+        "sumber",
+        "url_sumber"
+      ],
+      "sidik": "bfa559c3655c"
+    }
+  }
+}
